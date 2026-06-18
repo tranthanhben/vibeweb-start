@@ -1,0 +1,25 @@
+# Bộ cài & binary nhà cung cấp — KHÔNG đưa vào git (dung lượng lớn, cần ký số).
+installer/
+vendor/
+*.dmg
+*.exe
+*.pkg
+
+# Trạng thái cục bộ của FunFun (thư mục .funfun/ trong repo).
+# Lưu ý: state thật nằm ở ~/.funfun ngoài repo, git không cần (và không thể) bỏ qua nó.
+.funfun/
+
+# Cấu hình thật (chứa thông tin repo-2 riêng tư) — chỉ commit bản .example.
+funfun.config.json
+
+# Nhật ký & biến môi trường nhạy cảm.
+*.log
+.env
+.env.*
+
+# Phụ thuộc Node.
+node_modules/
+
+# Rác hệ điều hành.
+.DS_Store
+Thumbs.db

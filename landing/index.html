@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- Trang đích tĩnh — chạy được khi mở trực tiếp bằng file:// (không cần server). -->
+<!-- Tông ấm, ngôn ngữ phi-kỹ-thuật, dành cho người KHÔNG biết code. -->
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunFun — Bắt đầu tự làm app cùng AI</title>
+  <style>
+    /* Bảng màu ấm: kem, cam đất, nâu nhạt — thân thiện, không "kỹ thuật". */
+    :root{
+      --kem:#fdf6ec; --cam:#e08a4b; --cam-dam:#c5703a; --nau:#5b4636;
+      --nau-nhat:#8a7560; --vien:#ecdcc7; --xanh:#3f7d5c; --do:#c0492f;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--kem); color:var(--nau); line-height:1.65;
+    }
+    header{
+      background:linear-gradient(135deg,#f6c89a,#e08a4b); color:#fff;
+      padding:48px 20px; text-align:center;
+    }
+    header h1{margin:0 0 8px; font-size:2rem}
+    header p{margin:0; font-size:1.1rem; opacity:.95}
+    main{max-width:760px; margin:0 auto; padding:24px 20px 64px}
+    section{
+      background:#fff; border:1px solid var(--vien); border-radius:14px;
+      padding:22px 24px; margin:22px 0; box-shadow:0 2px 10px rgba(91,70,54,.06);
+    }
+    h2{color:var(--cam-dam); margin-top:0; font-size:1.35rem}
+    ol,ul{padding-left:22px}
+    li{margin:8px 0}
+    .buoc{
+      display:flex; gap:14px; align-items:flex-start; margin:14px 0;
+    }
+    .so{
+      flex:0 0 34px; height:34px; width:34px; border-radius:50%;
+      background:var(--cam); color:#fff; display:flex; align-items:center;
+      justify-content:center; font-weight:700;
+    }
+    .canh-bao{
+      background:#fff7ed; border-left:5px solid var(--cam); padding:12px 16px;
+      border-radius:8px; margin:14px 0;
+    }
+    .quan-trong{
+      background:#fdecea; border-left:5px solid var(--do); padding:14px 16px;
+      border-radius:8px; font-weight:600;
+    }
+    details{
+      border:1px solid var(--vien); border-radius:10px; margin:12px 0;
+      padding:4px 16px; background:#fffdf9;
+    }
+    summary{
+      cursor:pointer; font-weight:700; color:var(--nau); padding:12px 0;
+      font-size:1.05rem;
+    }
+    .video-cho{
+      background:#f3e7d6; border:2px dashed var(--cam); border-radius:12px;
+      aspect-ratio:16/9; display:flex; align-items:center; justify-content:center;
+      text-align:center; color:var(--nau-nhat); font-weight:600; padding:20px;
+    }
+    footer{text-align:center; color:var(--nau-nhat); padding:24px; font-size:.9rem}
+    code{background:#f3e7d6; padding:2px 6px; border-radius:5px; font-size:.92em}
+    a{color:var(--cam-dam)}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FunFun 🌱 — Tự làm app cùng AI</h1>
+    <p>Không cần biết lập trình. Có người đồng hành từng bước.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1) Tải bộ cài (installer)</h2>
+      <p>Bấm nút tải về phù hợp với máy của bạn. Nếu chưa rõ máy mình loại nào,
+         cứ hỏi người hỗ trợ — đây là chương trình <strong>có người đồng hành</strong>.</p>
+      <div class="buoc"><div class="so">A</div>
+        <div><strong>Máy Mac (Apple):</strong> tải bản <code>.dmg</code>.</div></div>
+      <div class="buoc"><div class="so">B</div>
+        <div><strong>Máy Windows:</strong> tải bản <code>.exe</code>.</div></div>
+      <p class="canh-bao">Liên kết tải sẽ được người hỗ trợ gửi cho bạn. Trang này
+         hướng dẫn cách dùng sau khi đã tải về.</p>
+    </section>
+
+    <section>
+      <h2>2) Thứ tự đăng ký tài khoản</h2>
+      <p>Làm <strong>đúng thứ tự</strong> để mọi thứ kết nối được với nhau:</p>
+      <div class="buoc"><div class="so">1</div>
+        <div>Đăng ký tài khoản <strong>Claude</strong> (trợ lý AI sẽ giúp bạn viết app).</div></div>
+      <div class="buoc"><div class="so">2</div>
+        <div>Đăng ký tài khoản <strong>GitHub</strong> (nơi lưu giữ dự án của bạn).</div></div>
+      <div class="buoc"><div class="so">3</div>
+        <div>Mở bộ cài FunFun và làm theo lời nhắc trên màn hình.</div></div>
+      <p class="quan-trong">⚠️ Bước cuối cùng — đăng nhập GitHub bằng cửa sổ trình duyệt
+         (<code>gh auth login</code>) — <u>KHÔNG được bỏ qua</u>. Thiếu bước này,
+         dự án của bạn sẽ không lưu lên mạng được.</p>
+    </section>
+
+    <section>
+      <h2>3) Khi máy hiện cảnh báo — đừng lo</h2>
+      <p>Đây là cảnh báo bình thường vì bộ cài còn mới. Mở từng mục dưới đây để xem cách xử lý:</p>
+
+      <details>
+        <summary>🍎 Máy Mac báo "không mở được vì chưa xác minh"</summary>
+        <ol>
+          <li>Bấm <strong>OK / Hủy</strong> để đóng thông báo.</li>
+          <li>Vào <strong>Cài đặt hệ thống → Quyền riêng tư & Bảo mật</strong>.</li>
+          <li>Kéo xuống, tìm dòng nhắc về FunFun, bấm <strong>"Vẫn mở" (Open Anyway)</strong>.</li>
+          <li>Mở lại bộ cài, bấm <strong>"Mở"</strong> để xác nhận.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>🪟 Windows báo "Windows đã bảo vệ máy của bạn" (SmartScreen)</summary>
+        <ol>
+          <li>Bấm dòng chữ nhỏ <strong>"Thông tin thêm (More info)"</strong>.</li>
+          <li>Bấm nút <strong>"Vẫn chạy (Run anyway)"</strong> xuất hiện bên dưới.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>🔐 Máy hỏi quyền truy cập (thư mục, mạng, PATH)</summary>
+        <ol>
+          <li>Khi máy hỏi cho phép FunFun truy cập, chọn <strong>"Cho phép / Allow"</strong>.</li>
+          <li>Nếu hỏi về <code>PATH</code> hay cập nhật cài đặt hệ thống, chọn <strong>Đồng ý</strong>.</li>
+          <li>Các quyền này giúp công cụ chạy được — bạn luôn có thể gỡ sau này.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>🔑 GitHub hỏi xác thực 2 lớp (2FA) & mã khôi phục</summary>
+        <ol>
+          <li>Bật <strong>xác thực 2 lớp (2FA)</strong> khi GitHub đề nghị — an toàn hơn cho bạn.</li>
+          <li>GitHub sẽ cho một bộ <strong>mã khôi phục (recovery codes)</strong>.</li>
+          <li><strong>Lưu lại cẩn thận</strong> (chụp màn hình, ghi giấy) — dùng khi mất điện thoại.</li>
+          <li>Nếu rối, nhờ người hỗ trợ làm cùng bước này.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section>
+      <h2>4) Xem video hướng dẫn</h2>
+      <p>Video chỉ từng bước trên màn hình thật:</p>
+      <!-- Chỗ nhúng video onboarding — thay bằng <iframe>/<video> khi có nội dung. -->
+      <div class="video-cho">▶️ Video hướng dẫn sẽ xuất hiện ở đây<br />(đang chuẩn bị)</div>
+    </section>
+
+    <section>
+      <h2>Cần giúp đỡ?</h2>
+      <p>Bạn không phải tự xoay xở một mình. Nhắn cho người hỗ trợ bất cứ lúc nào —
+         họ sẽ đồng hành cùng bạn tới khi chạy được dự án đầu tiên. 🌼</p>
+    </section>
+  </main>
+
+  <footer>FunFun — làm app vui vẻ, không cần biết code.</footer>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "_huong_dan": "Sao chép file này thành 'funfun.config.json' rồi điền thông tin. Hoặc đặt biến môi trường FUNFUN_REPO2 / FUNFUN_GENESIS_REF.",
+  "repo2": "owner/repo-2",
+  "genesisRef": "HEAD"
+}

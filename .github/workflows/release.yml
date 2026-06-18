@@ -1,0 +1,134 @@
+# ============================================================================
+# release.yml — Build & phát hành installer FunFun (macOS + Windows)
+# ----------------------------------------------------------------------------
+# Quy trình: matrix mac + win -> fetch-vendor -> electron-builder -> ký ->
+#   notarize (chỉ mac) -> publish GitHub Releases.
+#
+# CHỨNG CHỈ & SECRETS (TODO(CI) — set trong Settings > Secrets and variables):
+#   macOS:  CSC_LINK (base64 .p12), CSC_KEY_PASSWORD,
+#           APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID, DEVELOPER_ID
+#   Windows: WIN_CERT_FILE (đường dẫn sau khi giải mã), WIN_CERT_PASSWORD
+#   Chung:  GITHUB_TOKEN (tự có) để publish Releases.
+#
+# GHI CHÚ PHÁT HÀNH: notarize macOS cần Apple xử lý -> chạy build phát hành
+#   >= 48h TRƯỚC ngày công khai để có thời gian dự phòng.
+# ============================================================================
+
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"          # phát hành khi đẩy tag dạng vX.Y.Z
+  workflow_dispatch:   # cho phép chạy thủ công khi cần.
+
+# Quyền tối thiểu: cần ghi contents để tạo GitHub Release.
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14      # runner Apple Silicon, build arm64 + x64
+            platform: mac
+          - os: windows-latest
+            platform: win
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Node >= 22.12
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+
+      - name: Cài phụ thuộc (npm ci trong installer/)
+        working-directory: installer
+        run: npm ci
+
+      # --- Tải vendor portable (git/gh/node). Script tự verify checksum. ---
+      # macOS build cả arm64 + x64 (xem electron-builder.yml) -> phải tải vendor
+      # cho CẢ HAI arch, nếu không bản .pkg arm64 sẽ thiếu binary. Windows chỉ x64.
+      - name: Tải vendor binaries
+        shell: bash
+        run: |
+          if [ "${{ matrix.platform }}" = "mac" ]; then
+            node scripts/fetch-vendor.cjs --os darwin --arch arm64
+            node scripts/fetch-vendor.cjs --os darwin --arch x64
+          else
+            node scripts/fetch-vendor.cjs --os win32 --arch x64
+          fi
+
+      # --- macOS: nạp cert ký vào keychain tạm (electron-builder dùng CSC_*). ---
+      # CSC_LINK/CSC_KEY_PASSWORD được electron-builder đọc tự động từ env.
+      # TODO(cert): cung cấp secrets thật; thiếu thì build vẫn chạy nhưng KHÔNG ký.
+      - name: Build installer (electron-builder)
+        working-directory: installer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # macOS signing + notarize secrets:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          DEVELOPER_ID: ${{ secrets.DEVELOPER_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: npx electron-builder --config electron-builder.yml --publish never
+
+      # --- Windows: ký .exe/.msi bằng signtool (afterSign của electron-builder
+      #     không chạy được cho win trong scaffold này -> ký thủ công ở đây). ---
+      # TODO(cert): viết bước giải mã WIN_CERT (base64 -> .pfx) trước khi ký.
+      - name: Ký file Windows
+        if: matrix.platform == 'win'
+        shell: pwsh
+        env:
+          WIN_CERT_FILE: ${{ secrets.WIN_CERT_FILE }}
+          WIN_CERT_PASSWORD: ${{ secrets.WIN_CERT_PASSWORD }}
+        run: |
+          # TODO(cert): bỏ comment khi đã có cert. Hiện để không chặn build chưa-ký.
+          # Get-ChildItem installer/dist -Include *.exe,*.msi -Recurse | ForEach-Object {
+          #   powershell -File scripts/sign-win.ps1 -Target $_.FullName
+          # }
+          Write-Host "TODO(cert): bước ký Windows đang tắt (chưa cấu hình cert)."
+
+      # --- Mask token trong log (phòng hờ; GitHub đã tự mask secrets). ---
+      - name: Mask token trong log
+        shell: bash
+        run: echo "::add-mask::${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Tải artifact lên (lưu tạm giữa các job)
+        uses: actions/upload-artifact@v4
+        with:
+          name: funfun-${{ matrix.platform }}
+          path: |
+            installer/dist/*.pkg
+            installer/dist/*.exe
+            installer/dist/*.msi
+          if-no-files-found: warn
+
+  # --- Job phát hành: gom artifact -> tạo GitHub Release. ---
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - name: Tải toàn bộ artifact
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Tạo GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          fail_on_unmatched_files: false
+          # GITHUB_TOKEN tự có quyền contents:write nhờ permissions phía trên.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
